@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' blob: data: https://*.supabase.co; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F172A">
+<title>Foto-Mosaik – Sponsorenlauf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-180.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/mosaik.css">
+</head>
+<body>
+<canvas id="mosaic" class="hidden" aria-label="Foto-Mosaik aller Läuferinnen und Läufer, zusammen ergeben sie einen Clown"></canvas>
+<div class="hud hidden" id="hud">
+  <h1 id="eventName">Sponsorenlauf</h1>
+  <div class="big" id="total">0</div>
+  <div class="sub" id="sub">Runden · 0 Fotos</div>
+</div>
+<div class="hint hidden" id="hint">Tippe auf ein Mini-Foto, um es gross zu sehen</div>
+<div class="corner"><button id="fsBtn" type="button">Vollbild</button></div>
+
+<div id="setup" class="overlay hidden">
+  <form class="panel" id="setupForm" autocomplete="off">
+    <h2>Foto-Mosaik</h2>
+    <p>Alle Fotos zusammen ergeben einen grossen Clown. Den Anlass-Code habt ihr vom Organisationsteam.</p>
+    <label>Anlass-Code<input id="sCode" required placeholder="KISPI-XXXX-XXXX" autocapitalize="characters" spellcheck="false"></label>
+    <p id="setupErr" class="err hidden"></p>
+    <button class="btn" type="submit" id="setupBtn">Anzeigen</button>
+  </form>
+</div>
+
+<script type="module" src="js/mosaik.js"></script>
+</body>
+</html>
