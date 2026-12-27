@@ -96,7 +96,6 @@ function alertText(key, text) {
 function render() {
   const pending = waiting.length, total = server.total + pending, goal = server.goal || 1;
   const pct = Math.min(100, Math.floor(total / goal * 100));
-  if (server.name) $('eventName').textContent = server.name;
   $('total').textContent = fmt(total);
   $('goalText').textContent = `Ziel: ${fmt(goal)} Runden`;
   $('pctText').textContent = pct + ' %';
@@ -113,7 +112,7 @@ function render() {
     $('grpPct').textContent = known ? share + ' %' : '– %';
     $('grpFill').style.width = share + '%';
   }
-  $('subline').textContent = cfg?.station || '';
+  $('subline').textContent = [server.name, cfg?.station].filter(Boolean).join(' · ');
   $('whoText').textContent = klasse ? 'Es läuft: ' + klasse : 'Wer läuft?';
   $('devLine').textContent = `Dieser Posten: ${fmt(server.station_total + pending)} Runden`;
   $('netChip').classList.toggle('off', !online);

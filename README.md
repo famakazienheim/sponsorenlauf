@@ -1,4 +1,4 @@
-# Sponsorenlauf
+# Rundenzähler Spitalclowns
 
 Rundenzähler, Motivationswand und Foto-Mosaik für den Sponsorenlauf.
 
