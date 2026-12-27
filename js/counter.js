@@ -115,6 +115,7 @@ function render() {
     $('grpName').textContent = 'Es läuft: ' + klasse;
     $('grpCount').textContent = known ? fmt(n) : '…';
   }
+  $('subline').textContent = [server.name, PLACE].filter(Boolean).join(' · ');
   $('whoText').textContent = klasse ? 'Es läuft: ' + klasse : 'Wer läuft?';
   $('netChip').classList.toggle('off', !online);
   $('netText').textContent = online ? (pending ? `Online · ${pending} senden …` : 'Online') : (pending ? `Offline · ${pending} warten` : 'Offline');
