@@ -1,12 +1,12 @@
 // Hält die App offline verfügbar. Zuerst Netz (damit Updates ankommen), bei Ausfall oder
 // lahmem WLAN nach 4 s die gespeicherte Version. Fotos und Server-Aufrufe werden nie gespeichert.
-const CACHE = 'sponsorenlauf-v8';
+const CACHE = 'sponsorenlauf-v9';
 const FILES = ['./', 'index.html', 'wall.html', 'mosaik.html', 'manifest.webmanifest',
   'css/common.css', 'css/counter.css', 'css/wall.css', 'css/mosaik.css', 'css/design.css',
   'js/config.js', 'js/common.js', 'js/queue.js', 'js/mosaic.js', 'js/party.js', 'js/nav.js', 'js/counter.js', 'js/wall.js', 'js/mosaik.js',
   'img/clown.webp', 'img/clown-klein.webp', 'img/hintergrund.jpg',
   'fonts/lilita-one.woff2', 'fonts/barlow-condensed-800-italic.woff2', 'fonts/barlow-condensed-700-normal.woff2',
-  'img/icon-180.png', 'img/icon-512.png'];
+  'img/app-clown-pink-180.png', 'img/app-clown-pink-512.png'];
 const URLS = new Set(FILES.map((f) => new URL(f, self.location).href));
 
 self.addEventListener('install', (e) => {
