@@ -31,7 +31,11 @@ function applyState(s) {
   alertText('code', '');
 }
 async function loadWaiting() {
-  waiting = (await queue.all()).filter((x) => x.eventId === server.eventId);
+  const all = (await queue.all()).filter((x) => x.eventId === server.eventId);
+  // Nach «Alles auf 0 setzen» fallen auch vorher gezählte, noch nicht gesendete Runden weg
+  const old = all.filter((x) => server.resetAt && x.resetAt !== server.resetAt && Date.parse(x.createdAt) < Date.parse(server.resetAt));
+  for (const x of old) await queue.remove(x.id);
+  waiting = all.filter((x) => !old.includes(x));
 }
 
 let syncing = false, again = false, retryTimer = 0, backoff = 3000;
@@ -258,7 +262,7 @@ function accept() {
 }
 async function commitLap(photo, message) {
   const now = new Date();
-  const item = { id: crypto.randomUUID(), eventId: server.eventId, createdAt: now.toISOString(), klasse,
+  const item = { id: crypto.randomUUID(), eventId: server.eventId, resetAt: server.resetAt || null, createdAt: now.toISOString(), klasse,
     stationId, station: cfg.station, image: photo?.image || null, thumb: photo?.thumb || null };
   const saved = await queue.add(item);
   alertText('memory', saved === 'memory' ? 'Dieses iPad kann nichts speichern. Bitte die App nicht schliessen, bis «Online» steht, und das Organisationsteam holen.' : '');

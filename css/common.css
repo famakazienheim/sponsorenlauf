@@ -23,6 +23,9 @@
 .nv-lap img,.nv-lap i{width:64px;height:48px;border-radius:8px;object-fit:cover;background:#E5E7EB;display:block}
 .nv-lap .nv-b{min-height:44px;padding:0 12px;font-size:14px}
 .nv-lap .nv-b.sure{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.nv-danger{color:#B91C1C;border-color:#FCA5A5}
+.nv-danger.sure{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.nv-danger:disabled{opacity:.4;cursor:default}
 
 /* Grosse Fotoansicht */
 .lb{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.88);display:flex;align-items:center;justify-content:center;gap:2vmin;padding:4vmin}

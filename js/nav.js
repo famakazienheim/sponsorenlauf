@@ -1,6 +1,6 @@
 // Menü für alle Bildschirme: wechseln, Klassen vorschlagen, Runden und Fotos löschen.
 // Nach dem Admin-Code bleibt es 30 Minuten in diesem Tab offen; der Server prüft den Code bei jeder Änderung.
-import { api, eventCode } from './common.js';
+import { api, eventCode, fmt } from './common.js';
 import { photoCaption } from './mosaic.js';
 
 const UNLOCK_MS = 30 * 60000;
@@ -29,6 +29,7 @@ const HTML = `<div class="nv-pn">
       <button type="button" class="nv-b" id="nvSave">Vorschläge speichern</button>
       <button type="button" class="nv-b pri" data-close>Schliessen</button>
     </div>
+    <button type="button" class="nv-b nv-danger" id="nvReset">Alles auf 0 setzen</button>
   </div>
   <div id="nvFixBox" class="nv-stack hidden">
     <h2>Letzte Runden</h2>
@@ -36,6 +37,13 @@ const HTML = `<div class="nv-pn">
     <p id="nvFixMsg" class="nv-err hidden"></p>
     <div class="nv-laps" id="nvLaps"></div>
     <div class="nv-row"><button type="button" class="nv-b" id="nvBack">Zurück</button><button type="button" class="nv-b pri" data-close>Schliessen</button></div>
+  </div>
+  <div id="nvResetBox" class="nv-stack hidden">
+    <h2>Alles auf 0 setzen?</h2>
+    <p id="nvResetInfo"></p>
+    <p>Gelöscht werden alle Runden und alle Fotos, auf allen iPads und auf der Wand. Klassen, Codes und eingerichtete Geräte bleiben. Das lässt sich nicht rückgängig machen.</p>
+    <p id="nvResetMsg" class="nv-err hidden"></p>
+    <div class="nv-row"><button type="button" class="nv-b" id="nvResetBack">Abbrechen</button><button type="button" class="nv-b nv-danger sure" id="nvResetGo">Ja, alles auf 0</button></div>
   </div>
 </div>`;
 
@@ -49,7 +57,7 @@ export function initNav({ button = true, onChange = () => {} } = {}) {
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Menü');
   document.body.appendChild(ov);
   const $ = (id) => ov.querySelector('#' + id);
-  const page = (id) => ['nvLock', 'nvMenu', 'nvFixBox'].forEach((x) => $(x).classList.toggle('hidden', x !== id));
+  const page = (id) => ['nvLock', 'nvMenu', 'nvFixBox', 'nvResetBox'].forEach((x) => $(x).classList.toggle('hidden', x !== id));
   const say = (id, text, cls = 'nv-err') => { $(id).textContent = text; $(id).className = text ? cls : 'hidden'; };
   const here = location.pathname.split('/').pop() || 'index.html';
 
@@ -121,6 +129,23 @@ export function initNav({ button = true, onChange = () => {} } = {}) {
         deleteButton('Runde löschen', { action: 'delete_lap', id: l.id })))));
     if (!j.laps.length) $('nvLaps').textContent = 'Noch keine Runden.';
   }
+  $('nvReset').addEventListener('click', async () => {
+    say('nvResetMsg', ''); $('nvResetGo').disabled = false; $('nvResetInfo').textContent = '';
+    page('nvResetBox');
+    try {
+      const { state } = await api({ action: 'state', secret: eventCode() });
+      $('nvResetInfo').textContent = `Im Moment gezählt: ${fmt(state.total)} Runden, ${fmt(state.photos)} Fotos.`;
+    } catch { say('nvResetMsg', 'Keine Verbindung zum Server.'); }
+  });
+  $('nvResetGo').addEventListener('click', async () => {
+    $('nvResetGo').disabled = true;
+    const j = await admin({ action: 'reset_event' }, 'nvResetMsg');
+    if (!j) { $('nvResetGo').disabled = false; return; }
+    onChange();
+    await showMenu();
+    say('nvMsg', 'Alles steht wieder auf 0.', 'nv-ok');
+  });
+  $('nvResetBack').addEventListener('click', showMenu);
   $('nvFix').addEventListener('click', showLaps);
   $('nvBack').addEventListener('click', showMenu);
   $('nvLogout').addEventListener('click', () => { lock(); close(); });
