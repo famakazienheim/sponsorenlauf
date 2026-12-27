@@ -3,6 +3,7 @@ import { $, fmt, francs, clock, show, store, api, poll, connectError, keepAwake,
 import * as queue from './queue.js';
 import { createMosaic } from './mosaic.js';
 import { initNav } from './nav.js';
+import { runClown, confetti, showTotal } from './party.js';
 
 const LOCK_MS = 2000;        // so lange steht die Bestätigung, dann ist der Posten wieder frei
 const POLL_MS = 15000;
@@ -100,21 +101,18 @@ function alertText(key, text) {
 function render() {
   const pending = waiting.length, total = server.total + pending, goal = server.goal || 1;
   const pct = Math.min(100, Math.floor(total / goal * 100));
-  $('total').textContent = fmt(total);
+  showTotal(total);
   $('goalText').textContent = `Ziel: ${fmt(goal)} Runden`;
   $('pctText').textContent = pct + ' %';
   $('barfill').style.width = pct + '%';
   $('amount').textContent = francs(total, server.chf);
-  $('chfText').textContent = `gesammelt ${server.cause} (CHF ${fmt(server.chf)} pro Runde)`;
+  $('chfText').textContent = `♥ gesammelt ${server.cause}`;
   show('grpBox', !!klasse);
   if (klasse) {
     const known = server.klasse === klasse;
     const n = server.klasse_total + waiting.filter((x) => x.klasse === klasse).length;
-    const share = known && total ? Math.round(n / total * 100) : 0;
     $('grpName').textContent = 'Es läuft: ' + klasse;
     $('grpCount').textContent = known ? fmt(n) : '…';
-    $('grpPct').textContent = known ? share + ' %' : '– %';
-    $('grpFill').style.width = share + '%';
   }
   $('subline').textContent = [server.name, cfg?.station].filter(Boolean).join(' · ');
   $('whoText').textContent = klasse ? 'Es läuft: ' + klasse : 'Wer läuft?';
@@ -132,6 +130,8 @@ function render() {
 function frame(label, ...ids) {
   $('photoLabel').textContent = label;
   $('frame').classList.toggle('nophoto', ids.includes('frameMsg'));
+  $('frame').classList.toggle('pic', ids.includes('video') || ids.includes('shot'));
+  $('frame').classList.toggle('idle', ids.includes('mini'));
   ['mini', 'miniEmpty', 'video', 'shot', 'frameMsg', 'frameTag', 'retakeOverlay', 'countdown'].forEach((x) => show(x, ids.includes(x)));
 }
 function showIdle() {
@@ -145,7 +145,7 @@ function setShot(blob) {
 }
 
 // Kleines Mosaik im Ruhezustand; absichtlich nicht antippbar, damit der Posten frei bleibt
-const mini = createMosaic($('mini'), { cols: 30 });
+const mini = createMosaic($('mini'), { cols: 42, overlayAlpha: 0.45 });
 let miniCount = 0;
 const loadMini = poll(async () => {
   if (!cfg) return;
@@ -274,6 +274,8 @@ async function commitLap(photo, message) {
   frame('Letzte Runde', photo ? 'shot' : 'frameMsg', 'frameTag');
   $('confirmSub').textContent = message + (klasse ? ' · ' + klasse : '');
   showOnly('confirm');
+  runClown();
+  confetti();
   sync().then(() => { if (photo) loadMini(); });
   setTimeout(() => { locked = false; showOnly('buttons'); showIdle(); }, LOCK_MS);
 }

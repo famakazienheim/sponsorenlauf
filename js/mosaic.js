@@ -3,27 +3,25 @@ import { clock } from './common.js';
 
 const TILE = 96;       // Kantenlänge der gespeicherten Mini-Fotos in Pixeln (hält den Speicherbedarf klein)
 const TINT = 0.12;     // wie stark jedes Foto eingefärbt wird (0 = gar nicht, 1 = nur Farbe)
-const OVERLAY = 0.5;   // wie deutlich das scharfe Motiv über den Fotos liegt
+const OVERLAY = 0.3;   // wie deutlich das scharfe Motiv über den Fotos liegt
 const luminance = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 function newCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-export function createMosaic(canvas, { cols, onOpen = null }) {
+export function createMosaic(canvas, { cols, overlayAlpha = OVERLAY, onOpen = null }) {
   const ctx = canvas.getContext('2d');
   const photos = new Map();          // id -> { p, tile, lum }
   let motif = null, overlay = null, cells = [], cellPhoto = [], rows = 1, cw = 1, ch = 1, raf = 0, timer = 0;
 
   const m = new Image();
   m.onload = () => { motif = m; layout(); };
-  m.src = 'img/mosaik-motiv.png';
+  m.src = 'img/clown.webp';
 
-  // Ganzes Motiv einpassen; der Rand wird mit den Randfarben des Bildes aufgefüllt
+  // Ganzes Motiv einpassen; ausserhalb des Clowns blendet die Maske in design.css alles aus
   function drawMotif(c, cw, ch) {
     c.imageSmoothingQuality = 'high';
     const mw = motif.width, mh = motif.height, scale = Math.min(cw / mw, ch / mh);
     const w = mw * scale, h = mh * scale, x = (cw - w) / 2, y = (ch - h) / 2;
-    if (x > 0) { c.drawImage(motif, 0, 0, 1, mh, 0, 0, cw / 2, ch); c.drawImage(motif, mw - 1, 0, 1, mh, cw / 2, 0, cw / 2, ch); }
-    if (y > 0) { c.drawImage(motif, 0, 0, mw, 1, 0, 0, cw, ch / 2); c.drawImage(motif, 0, mh - 1, mw, 1, 0, ch / 2, cw, ch / 2); }
     c.drawImage(motif, x, y, w, h);
   }
 
@@ -39,8 +37,8 @@ export function createMosaic(canvas, { cols, onOpen = null }) {
     drawMotif(tc, cols, rows);
     const d = tc.getImageData(0, 0, cols, rows).data;
     cells = Array.from({ length: cols * rows }, (_, i) => {
-      const [r, g, b] = d.subarray(i * 4, i * 4 + 3);
-      return { r, g, b, lum: luminance(r, g, b) };
+      const [r, g, b, a] = d.subarray(i * 4, i * 4 + 4);
+      return { r, g, b, inside: a > 20, lum: luminance(r, g, b) };
     });
     overlay = newCanvas(canvas.width, canvas.height);
     drawMotif(overlay.getContext('2d'), overlay.width, overlay.height);
@@ -78,7 +76,7 @@ export function createMosaic(canvas, { cols, onOpen = null }) {
         ctx.fillRect(x, y, w, h);
       });
       if (!overlay) return;
-      ctx.globalAlpha = OVERLAY;
+      ctx.globalAlpha = photos.size ? overlayAlpha : 1;   // ohne Fotos den Clown ganz zeigen
       ctx.drawImage(overlay, 0, 0);
       ctx.globalAlpha = 1;
     });
@@ -116,7 +114,7 @@ export function createMosaic(canvas, { cols, onOpen = null }) {
   const photoAt = (ev) => {
     const r = canvas.getBoundingClientRect();
     const x = Math.floor((ev.clientX - r.left) / r.width * cols), y = Math.floor((ev.clientY - r.top) / r.height * rows);
-    return x >= 0 && y >= 0 && x < cols && y < rows ? cellPhoto[y * cols + x] : null;
+    return x >= 0 && y >= 0 && x < cols && y < rows && cells[y * cols + x]?.inside ? cellPhoto[y * cols + x] : null;
   };
   if (onOpen) {
     canvas.addEventListener('click', (ev) => { const ph = photoAt(ev); if (ph) onOpen(ph.p); });

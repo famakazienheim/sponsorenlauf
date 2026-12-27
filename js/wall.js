@@ -2,12 +2,14 @@
 import { $, fmt, francs, clock, api, poll, show, initScreen, setupError, connectError } from './common.js';
 import { createMosaic, createLightbox } from './mosaic.js';
 import { initNav } from './nav.js';
+import { runClown, confetti, showTotal } from './party.js';
 
 const REFRESH_MS = 15000;
 const MAX_PHOTOS = 120;
 const SWITCH_MS = 45000;       // Collage und Mosaik wechseln sich ab
 const MANUAL_MS = 3 * 60000;   // so lange bleibt eine von Hand gewählte Ansicht oder Klasse
 const MILESTONE = 100;         // Jubel-Banner alle 100 Runden
+const SHOW_GOAL = !document.body.classList.contains('no-goal');
 
 let refresh = () => {}, lastTotal = null, newestId = null, photos = [], view = 'collage', manual = false, manualTimer = 0, filter = null;
 const tiles = new Map();       // id -> { el, img, p }
@@ -38,23 +40,24 @@ $('tabCollage').addEventListener('click', () => { hold(); setView('collage'); })
 $('tabMosaic').addEventListener('click', () => { hold(); setView('mosaic'); });
 
 function renderStats(s) {
-  const { total, goal } = s;
+  const { total } = s, goal = SHOW_GOAL ? s.goal : Infinity;
   $('eventName').textContent = s.name;
   document.title = 'Motivationswand – ' + s.name;
-  $('total').textContent = fmt(total);
+  showTotal(total);
   if (lastTotal !== null && total > lastTotal) {
     const t = $('total'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump');
+    runClown();
     const step = Math.floor(total / MILESTONE);
     if (total >= goal && lastTotal < goal) celebrate('Ziel erreicht!', `${fmt(goal)} Runden – grossartig!`);
     else if (step > Math.floor(lastTotal / MILESTONE)) celebrate(`${fmt(step * MILESTONE)} Runden!`, 'Weiter so – jede Runde hilft!');
   }
   lastTotal = total;
   const pct = Math.min(100, Math.floor(total / goal * 100));
-  $('goalText').textContent = `Ziel: ${fmt(goal)} Runden`;
+  $('goalText').textContent = `Ziel: ${fmt(s.goal)} Runden`;
   $('pctText').textContent = pct + ' %';
   $('barfill').style.width = pct + '%';
   $('amount').textContent = francs(total, s.chf);
-  $('amountSub').textContent = `gesammelt ${s.cause} – CHF ${fmt(s.chf)} pro Runde`;
+  $('amountSub').textContent = `♥ gesammelt ${s.cause}`;
   const next = Math.min(goal, (Math.floor(total / MILESTONE) + 1) * MILESTONE);
   const b = document.createElement('b');
   b.textContent = total < goal ? fmt(next - total) : 'Ziel erreicht!';
@@ -65,6 +68,7 @@ function celebrate(big, small) {
   const s = document.createElement('small'); s.textContent = small;
   $('bannerText').replaceChildren(big, s);
   show('banner', true);
+  confetti();
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => show('banner', false), 6000);
 }
 

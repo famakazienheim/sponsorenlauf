@@ -9,15 +9,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spitalclowns">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F4F6F9">
+<meta name="theme-color" content="#FFFFFF">
 <title>Rundenzähler Spitalclowns</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="img/icon-180.png?v=2">
-<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
+<link rel="icon" href="img/icon-180.png?v=3">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=3">
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/counter.css">
+<link rel="stylesheet" href="css/design.css">
 </head>
-<body>
+<!-- no-goal blendet das Rundenziel überall aus. Klasse entfernen, um es wieder zu zeigen. -->
+<body class="no-goal">
+<div class="slab" aria-hidden="true"></div>
 
 <!-- ================= Hauptbildschirm ================= -->
 <main id="app" class="hidden">
@@ -41,32 +44,34 @@
     </div>
   </header>
 
+  <div class="money"><svg class="tabbg" viewBox="0 0 330 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L300 92Q294 109 274 108L52 94Q36 92 30 78z" fill="currentColor"/></svg><b id="amount">CHF 0</b><span id="chfText">gesammelt</span></div>
+
   <p id="alert" class="hidden" role="alert"></p>
 
   <div class="middle">
     <section class="card stats">
-      <div>
+      <div class="ringbox">
+        <svg class="ringbg" viewBox="0 0 330 330" aria-hidden="true"><circle cx="165" cy="165" r="148" fill="none" stroke="#fff" stroke-width="34"/><circle cx="165" cy="165" r="148" fill="none" stroke="#1C4F82" stroke-width="26"/></svg>
+        <div class="orbit" id="orbit"><img src="img/clown-klein.webp" alt=""></div>
         <p class="label">Runden gelaufen – alle Posten</p>
         <p id="total">0</p>
       </div>
       <div class="grp hidden" id="grpBox">
         <div class="grp-row">
           <span class="grp-name" id="grpName">Es läuft: –</span>
-          <span class="grp-val"><b id="grpCount">0</b> Runden · <span id="grpPct">0 %</span> vom Total</span>
+          <span class="grp-val"><b id="grpCount">0</b> Runden</span>
         </div>
-        <div class="bar"><div id="grpFill"></div></div>
       </div>
-      <div>
+      <div class="goal">
         <div class="goalrow"><span id="goalText">Ziel: – Runden</span><b id="pctText">0 %</b></div>
         <div class="bar"><div id="barfill"></div></div>
       </div>
-      <div class="money"><span id="amount">CHF 0</span><span id="chfText">gesammelt</span></div>
     </section>
 
     <section class="card photo">
       <p class="label" id="photoLabel">Wer schon gelaufen ist</p>
       <div class="frame" id="frame">
-        <canvas class="mini hidden" id="mini" aria-label="Foto-Mosaik aller Läuferinnen und Läufer"></canvas>
+        <div class="shade"><canvas class="mini hidden" id="mini" aria-label="Foto-Mosaik aller Läuferinnen und Läufer"></canvas></div>
         <div class="mini-empty" id="miniEmpty">Noch keine Fotos<span>Drück «Mit Foto» und sei die oder der Erste!</span></div>
         <video id="video" class="hidden" playsinline muted autoplay></video>
         <img id="shot" class="hidden" alt="Foto der letzten Runde">
@@ -113,6 +118,7 @@
 
 <!-- ================= Einrichtung ================= -->
 <div id="setup" class="overlay hidden">
+  <h1 class="setup-title">Rundenzähler Spitalclowns</h1>
   <form class="panel" id="setupForm" autocomplete="off">
     <h2>iPad einrichten</h2>
     <p>Einmalig vor dem Lauf. Den Anlass-Code habt ihr vom Organisationsteam.</p>
