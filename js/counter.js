@@ -420,5 +420,5 @@ addEventListener('online', () => { backoff = 3000; sync(); });
 addEventListener('offline', () => { online = false; render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cfg) { keepAwake(); loadMini(); sync(); } });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-registerServiceWorker();
+registerServiceWorker(() => locked);
 if (cfg) start(); else show('setup', true);

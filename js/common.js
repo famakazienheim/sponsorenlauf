@@ -50,8 +50,18 @@ export function poll(fn, ms) {
   return run;
 }
 
-export function registerServiceWorker() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Holt neue Versionen ohne Zwischenspeicher und lädt kurz nach dem Öffnen einmal neu, wenn eine da ist.
+// Später (mitten im Lauf) oder wenn gerade jemand etwas tut (busy), wird nie neu geladen.
+const RELOAD_MS = 20000;
+export function registerServiceWorker(busy = () => false) {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  if (sw.controller) {
+    sw.addEventListener('controllerchange', () => {
+      if (performance.now() < RELOAD_MS && !busy() && !document.activeElement?.value) location.reload();
+    }, { once: true });
+  }
+  sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
 // Einrichtung und Vollbild-Knopf für Wand und Mosaik
