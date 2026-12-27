@@ -39,3 +39,4 @@ to{transform:none;opacity:1}
 .lb button{border:none;background:rgba(30,41,59,.85);color:#fff;cursor:pointer;font:700 34px/1 -apple-system,Segoe UI,sans-serif}
 .lb-x{position:absolute;top:2vmin;right:2vmin;width:56px;height:56px;border-radius:50%}
 .lb-nav{width:64px;height:64px;border-radius:50%;flex:0 0 auto}
+#nvReset{margin-right:auto}

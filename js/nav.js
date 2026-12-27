@@ -29,14 +29,13 @@ const HTML = `<div class="nv-pn">
       <button type="button" class="nv-b" id="nvSave">Vorschläge speichern</button>
       <button type="button" class="nv-b pri" data-close>Schliessen</button>
     </div>
-    <button type="button" class="nv-b nv-danger" id="nvReset">Alles auf 0 setzen</button>
   </div>
   <div id="nvFixBox" class="nv-stack hidden">
     <h2>Letzte Runden</h2>
     <p>Falsch gezählte Runde löschen oder nur das Foto entfernen. Gelöschte Fotos sind endgültig weg.</p>
     <p id="nvFixMsg" class="nv-err hidden"></p>
     <div class="nv-laps" id="nvLaps"></div>
-    <div class="nv-row"><button type="button" class="nv-b" id="nvBack">Zurück</button><button type="button" class="nv-b pri" data-close>Schliessen</button></div>
+    <div class="nv-row"><button type="button" class="nv-b nv-danger" id="nvReset">Alles auf 0 setzen</button><button type="button" class="nv-b" id="nvBack">Zurück</button><button type="button" class="nv-b pri" data-close>Schliessen</button></div>
   </div>
   <div id="nvResetBox" class="nv-stack hidden">
     <h2>Alles auf 0 setzen?</h2>
@@ -142,10 +141,12 @@ export function initNav({ button = true, onChange = () => {} } = {}) {
     const j = await admin({ action: 'reset_event' }, 'nvResetMsg');
     if (!j) { $('nvResetGo').disabled = false; return; }
     onChange();
-    await showMenu();
-    say('nvMsg', 'Alles steht wieder auf 0.', 'nv-ok');
+    $('nvLaps').replaceChildren();
+    page('nvFixBox');
+    await showLaps();
+    if (session()) say('nvFixMsg', 'Alles steht wieder auf 0.', 'nv-ok');
   });
-  $('nvResetBack').addEventListener('click', showMenu);
+  $('nvResetBack').addEventListener('click', () => page('nvFixBox'));
   $('nvFix').addEventListener('click', showLaps);
   $('nvBack').addEventListener('click', showMenu);
   $('nvLogout').addEventListener('click', () => { lock(); close(); });
