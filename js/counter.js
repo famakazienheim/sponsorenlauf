@@ -1,21 +1,22 @@
-// Rundenzähler (iPad-Posten)
+// Rundenzähler
 import { $, fmt, francs, clock, show, store, api, poll, connectError, keepAwake, registerServiceWorker, CFG_KEY } from './common.js';
 import * as queue from './queue.js';
 import { createMosaic } from './mosaic.js';
 import { initNav } from './nav.js';
 import { runClown, confetti, showTotal } from './party.js';
 
-const LOCK_MS = 2000;        // so lange steht die Bestätigung, dann ist der Posten wieder frei
+const PLACE = 'Finnenbahn';  // der Lauf findet nur an diesem einen Ort statt
+const LOCK_MS = 2000;        // so lange steht die Bestätigung, dann ist der Zähler wieder frei
 const POLL_MS = 15000;
 const COUNTDOWN_S = 2;       // Sekunden bis zum Foto
 const REVIEW_S = 6;          // danach wird das Foto automatisch gespeichert
-const MAX_RETAKES = 3;       // damit niemand den Posten blockiert
+const MAX_RETAKES = 3;       // damit niemand den Zähler blockiert
 const CLASS_AUTO_S = 45;     // nach einem Neustart: ohne Eingabe gilt wieder die letzte Klasse
 const STATE_KEY = 'sl.stand', STATION_KEY = 'sl.geraet', CLASS_KEY = 'sl.klassen';
 
 let cfg = store.get(CFG_KEY);
 let server = store.get(STATE_KEY) || { goal: 1000, chf: 0, cause: '', total: 0, station_total: 0, photos: 0, classes: [] };
-// Bleibt auch nach dem Abmelden gleich, damit wartende Runden beim richtigen Posten landen.
+// Bleibt auch nach dem Abmelden gleich, damit wartende Runden beim richtigen Gerät landen.
 let stationId = store.get(STATION_KEY);
 if (!stationId) { stationId = crypto.randomUUID(); store.set(STATION_KEY, stationId); }
 
@@ -87,7 +88,7 @@ async function sendLap(item) {
 }
 async function loadState() {
   const asked = klasse;
-  const j = await api({ action: 'state', secret: cfg.secret, stationId, station: cfg.station, klasse: asked });
+  const j = await api({ action: 'state', secret: cfg.secret, stationId, station: PLACE, klasse: asked });
   applyState(j.state);
 }
 
@@ -114,9 +115,7 @@ function render() {
     $('grpName').textContent = 'Es läuft: ' + klasse;
     $('grpCount').textContent = known ? fmt(n) : '…';
   }
-  $('subline').textContent = [server.name, cfg?.station].filter(Boolean).join(' · ');
   $('whoText').textContent = klasse ? 'Es läuft: ' + klasse : 'Wer läuft?';
-  $('devLine').textContent = `Dieser Posten: ${fmt(server.station_total + pending)} Runden`;
   $('netChip').classList.toggle('off', !online);
   $('netText').textContent = online ? (pending ? `Online · ${pending} senden …` : 'Online') : (pending ? `Offline · ${pending} warten` : 'Offline');
   $('aNet').textContent = online ? 'online' : 'offline';
@@ -144,7 +143,7 @@ function setShot(blob) {
   $('shot').src = URL.createObjectURL(blob);
 }
 
-// Kleines Mosaik im Ruhezustand; absichtlich nicht antippbar, damit der Posten frei bleibt
+// Kleines Mosaik im Ruhezustand; absichtlich nicht antippbar, damit der Zähler frei bleibt
 const mini = createMosaic($('mini'), { cols: 42, overlayAlpha: 0.45 });
 let miniCount = 0;
 const loadMini = poll(async () => {
@@ -263,7 +262,7 @@ function accept() {
 async function commitLap(photo, message) {
   const now = new Date();
   const item = { id: crypto.randomUUID(), eventId: server.eventId, resetAt: server.resetAt || null, createdAt: now.toISOString(), klasse,
-    stationId, station: cfg.station, image: photo?.image || null, thumb: photo?.thumb || null };
+    stationId, station: PLACE, image: photo?.image || null, thumb: photo?.thumb || null };
   const saved = await queue.add(item);
   alertText('memory', saved === 'memory' ? 'Dieses iPad kann nichts speichern. Bitte die App nicht schliessen, bis «Online» steht, und das Organisationsteam holen.' : '');
   if (saved === 'no_photo') message = 'Speicher voll – ohne Foto gezählt';
@@ -335,13 +334,13 @@ $('whoBtn').addEventListener('click', () => { if (!locked) askClass(false); });
 // ====== Einrichtung ======
 $('setupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const secret = $('sCode').value.trim().toUpperCase(), station = $('sDevice').value.trim(), pin = $('sPin').value.trim();
+  const secret = $('sCode').value.trim().toUpperCase(), pin = $('sPin').value.trim();
   $('setupBtn').disabled = true;
   $('setupBtn').textContent = 'Prüfe Code …';
   show('setupErr', false);
   try {
-    applyState((await api({ action: 'state', secret, stationId, station })).state);
-    cfg = { secret, station, pin };
+    applyState((await api({ action: 'state', secret, stationId, station: PLACE })).state);
+    cfg = { secret, pin };
     store.set(CFG_KEY, cfg);
     start();
   } catch (ex) {
@@ -377,7 +376,6 @@ function openAdmin() {
   logoutArmed = false;
   $('aLogout').textContent = 'Gerät abmelden';
   warn('');
-  $('aDevice').textContent = $('aRename').value = cfg.station;
   render();
   show('admin', true);
 }
@@ -395,14 +393,6 @@ $('aCamRestart').addEventListener('click', async () => {
   locked = false;
   showIdle();
   show('admin', true);
-});
-$('aSaveName').addEventListener('click', () => {
-  const name = $('aRename').value.trim();
-  if (!name) return;
-  cfg.station = name;
-  store.set(CFG_KEY, cfg);
-  $('aDevice').textContent = name;
-  loadState().then(render, render);
 });
 $('aLogout').addEventListener('click', () => {
   if (!logoutArmed) {

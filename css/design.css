@@ -61,8 +61,7 @@ h1, #app > header h1, .hud h1 { font: 400 clamp(22px, 3.9vmin, 38px)/1.05 Lilita
 .grp-val { color: #fff; font-size: 21px; font-weight: 600; }
 .grp-val b { display: block; font: 400 clamp(56px, 11vmin, 92px)/1 Lilita, sans-serif; color: #fff; }
 .photo { color: #fff; text-align: center; text-shadow: var(--shadow); }
-.photo .label, .photo .devline { color: #fff; font-weight: 700; font-size: 19px; text-transform: none; letter-spacing: 0; }
-.photo .devline { font-size: 16px; }
+.photo .label { color: #fff; font-weight: 700; font-size: 19px; text-transform: none; letter-spacing: 0; }
 .frame, .frame.nophoto { background: none; border-radius: 14px; }
 .frame.pic { background: var(--navy); box-shadow: 0 0 0 4px #fff, 0 8px 20px rgba(12,35,75,.45); }
 .frame.idle { overflow: visible; }
@@ -131,7 +130,6 @@ h1, #app > header h1, .hud h1 { font: 400 clamp(22px, 3.9vmin, 38px)/1.05 Lilita
 .rank .rb { height: 8px; background: rgba(12,35,75,.45); }
 .rank .rb i { background: #fff; }
 .rank:first-child .rb i { background: #FF9CC5; }
-@media (max-height: 1000px) { #ranksBox { display: none; } }
 #wall main { overflow: visible; border-radius: 0; }
 #wall .tabs { position: fixed; top: calc(26px + var(--safe)); right: 26px; background: #E3EFF7; border-radius: 10px; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .tabs button { border-radius: 8px; color: var(--navy); font: 700 21px BarlowC, sans-serif; }
@@ -176,3 +174,7 @@ h1, #app > header h1, .hud h1 { font: 400 clamp(22px, 3.9vmin, 38px)/1.05 Lilita
   #app > header h1, #netChip { display: none; }
   .panel h2, .nv-pn h2 { font-size: 27px; padding-right: 130px; }
 }
+
+/* Ort unter dem Titel */
+#app > header #subline { font-size: 21px; font-weight: 700; color: #D75E93; }
+@media (max-width: 600px) { #app > header #subline { font-size: 14px; } }

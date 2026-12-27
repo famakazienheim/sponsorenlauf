@@ -124,7 +124,7 @@ export function createMosaic(canvas, { cols, overlayAlpha = OVERLAY, onOpen = nu
   return { setPhotos, layout, loaded: () => [...photos.values()].filter((x) => x.tile).length };
 }
 
-export const photoCaption = (p) => [p.klasse, p.station, clock(p.at)].filter(Boolean).join(' · ');
+export const photoCaption = (p) => [p.klasse, clock(p.at)].filter(Boolean).join(' · ');
 
 // Grosse Ansicht mit Wischen und Pfeiltasten; schliesst sich nach 20 s von selbst
 export function createLightbox() {

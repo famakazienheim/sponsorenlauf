@@ -150,7 +150,6 @@ initScreen((secret) => {
       const own = wanted ? await api({ action: 'gallery', secret, limit: MAX_PHOTOS, klasse: wanted }) : j;
       renderStats(j.state);
       renderRanks('classBox', 'classRanks', j.classes.slice(0, 6));
-      renderRanks('ranksBox', 'ranks', j.stations.slice(0, 4));
       renderFilter([...new Set([...j.state.classes, ...j.classes.map((x) => x.name)])]);
       mosaicPhotos = j.photos;
       mosaic.setPhotos(mosaicPhotos);

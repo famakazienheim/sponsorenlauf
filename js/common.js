@@ -13,7 +13,7 @@ export const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
   del(key) { try { localStorage.removeItem(key); } catch { /* egal */ } },
 };
-export const CFG_KEY = 'sl.posten';       // { secret, station, pin }
+export const CFG_KEY = 'sl.posten';       // { secret, pin }
 export const SCREEN_KEY = 'sl.anzeige';   // Anlass-Code für Wand und Mosaik
 export const eventCode = () => store.get(SCREEN_KEY) || store.get(CFG_KEY)?.secret || null;
 

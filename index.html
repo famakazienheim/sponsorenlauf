@@ -27,7 +27,7 @@
   <header>
     <div>
       <h1 id="eventName">Rundenzähler Spitalclowns</h1>
-      <p id="subline">Posten –</p>
+      <p id="subline">Finnenbahn</p>
     </div>
     <div class="head-right">
       <div id="netChip" class="chip"><span class="dot"></span><span id="netText">Verbinde …</span></div>
@@ -53,7 +53,7 @@
       <div class="ringbox">
         <svg class="ringbg" viewBox="0 0 330 330" aria-hidden="true"><circle cx="165" cy="165" r="148" fill="none" stroke="#fff" stroke-width="34"/><circle cx="165" cy="165" r="148" fill="none" stroke="#1C4F82" stroke-width="26"/></svg>
         <div class="orbit" id="orbit"><img src="img/clown-klein.webp" alt=""></div>
-        <p class="label">Runden gelaufen – alle Posten</p>
+        <p class="label">Runden gelaufen</p>
         <p id="total">0</p>
       </div>
       <div class="grp hidden" id="grpBox">
@@ -84,7 +84,6 @@
           Foto wiederholen
         </button>
       </div>
-      <p class="devline" id="devLine">Dieser Posten: 0 Runden</p>
     </section>
   </div>
 
@@ -123,14 +122,13 @@
     <h2>iPad einrichten</h2>
     <p>Einmalig vor dem Lauf. Den Anlass-Code habt ihr vom Organisationsteam.</p>
     <label>Anlass-Code<input id="sCode" required placeholder="KISPI-XXXX-XXXX" autocapitalize="characters" spellcheck="false"></label>
-    <label>Name dieses Postens<input id="sDevice" required maxlength="40" placeholder="z. B. Posten 1 – Klasse 5a"></label>
     <label>Admin-PIN (4–6 Ziffern, für das Menü)<input id="sPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="••••"></label>
     <p id="setupErr" class="err hidden"></p>
     <div class="row"><button class="btn primary" type="submit" id="setupBtn">Verbinden und starten</button></div>
   </form>
 </div>
 
-<!-- ================= Klasse dieses Postens ================= -->
+<!-- ================= Wer läuft? ================= -->
 <div id="klassBox" class="overlay hidden">
   <form class="panel" id="koForm" autocomplete="off">
     <h2>Wer läuft?</h2>
@@ -159,17 +157,14 @@
   <div class="panel">
     <h2>Admin-Menü</h2>
     <dl>
-      <dt>Posten</dt><dd id="aDevice">–</dd>
       <dt>Verbindung</dt><dd id="aNet">–</dd>
       <dt>Warten auf Upload</dt><dd id="aPending">0</dd>
       <dt>Davon blockiert</dt><dd id="aStuck">0</dd>
       <dt>Letzter Abgleich</dt><dd id="aSync">–</dd>
       <dt>Kamera</dt><dd id="aCam">–</dd>
-      <dt>Fotos (alle Posten)</dt><dd id="aPhotos">–</dd>
+      <dt>Fotos</dt><dd id="aPhotos">–</dd>
     </dl>
-    <label>Posten umbenennen<input id="aRename" maxlength="40"></label>
     <div class="row">
-      <button class="btn" id="aSaveName" type="button">Name speichern</button>
       <button class="btn" id="aSyncNow" type="button">Jetzt abgleichen</button>
       <button class="btn" id="aCamRestart" type="button">Kamera testen</button>
       <button class="btn" id="aKlasse" type="button">Klasse wechseln</button>

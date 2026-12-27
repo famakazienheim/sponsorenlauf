@@ -6,7 +6,7 @@ import { photoCaption } from './mosaic.js';
 const UNLOCK_MS = 30 * 60000;
 const SS_KEY = 'sl.admin';
 const SCREENS = [
-  ['index.html', 'Rundenzähler', 'iPad-Posten: Runden mit oder ohne Foto'],
+  ['index.html', 'Rundenzähler', 'Runden zählen, mit oder ohne Foto'],
   ['wall.html', 'Motivationswand', 'Gesamtstand, Ranglisten, Collage und Mosaik'],
   ['mosaik.html', 'Foto-Mosaik', 'Alle Fotos ergeben zusammen den Clown'],
 ];
