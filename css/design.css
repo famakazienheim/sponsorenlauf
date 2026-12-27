@@ -169,8 +169,59 @@ h1, #app > header h1, .hud h1 { font: 400 clamp(22px, 3.9vmin, 38px)/1.05 Lilita
   #mosaic { inset: calc(126px + var(--safe)) 20px auto; width: calc(100vw - 40px); height: calc(100vh - 250px - 24vh); }
   .hint { display: none; }
 }
-@media (max-width: 700px) {
+
+/* ---------- Foto machen und prüfen: auf iPad und Handy gleich, das Bild füllt die ganze Mitte ---------- */
+.shoot #app .stats, .shoot #app > .money { display: none; }
+.shoot #app .middle { grid-template: minmax(0, 1fr) / minmax(0, 1fr); margin-top: 26px; }
+.shoot .retake { display: none; }
+/* Querformat: nicht breiter als das Kamerabild, sonst wäre oben und unten viel abgeschnitten */
+@media (orientation: landscape) { .shoot .frame { align-self: center; width: min(100%, calc((100dvh - 350px) * 1.5)); } }
+.flip { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 20px;
+  border: 3px solid #fff; border-radius: 999px; background: var(--navy); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+/* ---------- Handy: Knöpfe nebeneinander, Kamera gross ---------- */
+@media (max-width: 700px), (max-height: 500px) {
   #app .head-right .chip { padding: 8px 10px; font-size: 13px; }
-  #app > header h1, #netChip { display: none; }
   .panel h2, .nv-pn h2 { font-size: 27px; padding-right: 130px; }
+  #app > .money { width: 210px; height: 78px; padding-top: 12px; }
+  .money #amount { font-size: 30px; }
+  .money #chfText { font-size: 13px; }
+  .grp-name { font-size: 20px; }
+  .grp-val { font-size: 17px; }
+  .grp-val b { font-size: 52px; }
+  .photo { gap: 6px; }
+  .photo .label { font-size: 16px; }
+  .mini-empty { padding: 4px; font-size: 16px; }
+  #app > #buttons, #app > #review { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  #app .big { flex-direction: column; gap: 6px; padding: 8px; }
+  #app .big svg { width: 38px; height: 38px; }
+  #app .big .t { align-items: center; text-align: center; gap: 4px; }
+  #app .big .t b, #app #btnRetake .t b, #prompt b { font-size: min(31px, 8vw); }
+  #app .big .t span { font-size: 13px; }
+  #prompt, #confirm { text-align: center; }
+  .shoot #app .middle { margin-top: 24px; }
+  .flip { min-height: 48px; padding: 0 16px; font-size: 16px; }
+
 }
+@media (max-width: 700px) and (orientation: portrait) {
+  #app { --ring: min(180px, 42vw, 27vh); }
+  #app > header h1, #netChip { display: none; }
+  #app > .money { margin-left: -72px; }
+  #app .middle { margin-top: 66px; }
+  #app > :is(#buttons, #prompt, #review, #confirm) { flex-basis: 122px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --slab: 74px; }
+  #app { --ring: min(34vh, 150px); }
+  #app > header { height: 48px; }
+  #app > .money { top: calc(56px + var(--safe)); margin-left: -120px; height: 66px; padding-top: 8px; }
+  #app .middle { margin-top: 26px; }
+  #app .stats { grid-template-columns: auto minmax(0, 1fr); justify-items: start; }
+  .grp-val b { font-size: 36px; }
+  #app > :is(#buttons, #prompt, #review, #confirm) { flex-basis: 78px; }
+  #app .big { flex-direction: row; gap: 14px; }
+  .shoot .frame { width: min(100%, calc((100dvh - 110px) * 1.5)); }
+  .shoot .slab, .shoot #app > header { display: none; }
+  .shoot #app .middle { margin-top: 0; }
+}
+@media (max-width: 370px) { #subline { display: none; } #app > header { justify-content: flex-end; } #app .big .t b, #app #btnRetake .t b { font-size: 25px; } }

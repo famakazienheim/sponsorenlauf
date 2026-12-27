@@ -12,7 +12,7 @@ const COUNTDOWN_S = 2;       // Sekunden bis zum Foto
 const REVIEW_S = 6;          // danach wird das Foto automatisch gespeichert
 const MAX_RETAKES = 3;       // damit niemand den Zähler blockiert
 const CLASS_AUTO_S = 45;     // nach einem Neustart: ohne Eingabe gilt wieder die letzte Klasse
-const STATE_KEY = 'sl.stand', STATION_KEY = 'sl.geraet', CLASS_KEY = 'sl.klassen';
+const STATE_KEY = 'sl.stand', STATION_KEY = 'sl.geraet', CLASS_KEY = 'sl.klassen', FACING_KEY = 'sl.kamera';
 
 let cfg = store.get(CFG_KEY);
 let server = store.get(STATE_KEY) || { goal: 1000, chf: 0, cause: '', total: 0, station_total: 0, photos: 0, classes: [] };
@@ -132,7 +132,10 @@ function frame(label, ...ids) {
   $('frame').classList.toggle('nophoto', ids.includes('frameMsg'));
   $('frame').classList.toggle('pic', ids.includes('video') || ids.includes('shot'));
   $('frame').classList.toggle('idle', ids.includes('mini'));
-  ['mini', 'miniEmpty', 'video', 'shot', 'frameMsg', 'frameTag', 'retakeOverlay', 'countdown'].forEach((x) => show(x, ids.includes(x)));
+  $('frame').classList.toggle('mirror', facing === 'user');
+  // Auf dem Handy wird das Bild gross, solange fotografiert oder das Foto geprüft wird (design.css)
+  document.body.classList.toggle('shoot', ids.includes('video') || (ids.includes('shot') && !ids.includes('frameTag')));
+  ['mini', 'miniEmpty', 'video', 'shot', 'frameMsg', 'frameTag', 'retakeOverlay', 'countdown', 'flipBtn'].forEach((x) => show(x, ids.includes(x)));
 }
 function showIdle() {
   frame('Wer schon gelaufen ist', miniCount ? 'mini' : 'miniEmpty');
@@ -159,11 +162,12 @@ const loadMini = poll(async () => {
 
 // ====== Kamera (läuft nur während «Mit Foto») ======
 let stream = null, camFailed = false;
+let facing = store.get(FACING_KEY) || 'user';   // 'user' = Kamera vorne, 'environment' = Kamera hinten
 async function startCamera() {
   if (stream?.active) return true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
     $('video').srcObject = stream;
     await $('video').play().catch(() => {});
     camFailed = false;
@@ -206,7 +210,7 @@ function beep(freq) {
 }
 
 // ====== Runde zählen ======
-let shot = null, reviewTimer = 0, retakes = 0;
+let shot = null, reviewTimer = 0, retakes = 0, attempt = 0;
 function press(withPhoto) {
   if (locked || !cfg || overlayOpen()) return;
   locked = true;
@@ -216,22 +220,32 @@ function press(withPhoto) {
 }
 // Countdown → Foto → Vorschau mit «Wiederholen» / «Passt so»
 async function takePhoto() {
+  const mine = ++attempt;      // «Kamera drehen» startet einen neuen Versuch, der alte hört dann auf
   shot = null;
   clearInterval(reviewTimer);
   showOnly('prompt');
   const failed = () => { stopCamera(); commitLap(null, 'Kamera nicht bereit – ohne Foto gezählt'); };
   if (!await startCamera()) return failed();
-  frame('Kamera', 'video', 'countdown');
+  frame('Kamera', 'video', 'countdown', 'flipBtn');
   for (let n = COUNTDOWN_S; n > 0; n--) {
     $('countdown').replaceChildren(Object.assign(document.createElement('span'), { textContent: n }));
     beep(660);
     await sleep(1000);
+    if (mine !== attempt) return;
   }
   const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   beep(1320);
   shot = await capture().catch(() => null);
   if (!shot) return failed();
   review();
+}
+function flipCamera() {
+  if (!stream || shot) return;
+  facing = facing === 'user' ? 'environment' : 'user';
+  store.set(FACING_KEY, facing);
+  attempt += 1;
+  stopCamera();
+  takePhoto();
 }
 function review() {
   const canRetake = retakes < MAX_RETAKES;
@@ -284,6 +298,7 @@ $('btnYes').addEventListener('click', () => press(true));
 $('btnRetake').addEventListener('click', retake);
 $('retakeOverlay').addEventListener('click', retake);
 $('btnAccept').addEventListener('click', accept);
+$('flipBtn').addEventListener('click', flipCamera);
 
 // Optional: Bluetooth-Taster, der sich als Tastatur meldet (Enter/1 = ohne Foto, Leertaste/2 = mit Foto)
 const overlayOpen = () => !!document.querySelector(':is(.overlay, .overlay-any):not(.hidden)');
