@@ -64,6 +64,16 @@ export function registerServiceWorker(busy = () => false) {
   sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
+// QR-Code mit Anlass-Code: …/#code=KISPI-XXXX-XXXX füllt das Feld aus. Der Teil nach # geht nie an den
+// Webserver und verschwindet gleich aus der Adresszeile.
+export function codeFromLink() {
+  const code = new URLSearchParams(location.hash.slice(1)).get('code');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  $('sCode').value = code.trim().slice(0, 40).toUpperCase();
+}
+export const codeTyped = () => !!$('sCode').value;
+
 // Einrichtung und Vollbild-Knopf für Wand und Mosaik
 export function initScreen(start) {
   if (new URLSearchParams(location.search).has('reset')) store.del(SCREEN_KEY);
@@ -86,7 +96,8 @@ export function initScreen(start) {
       setupError(connectError(ex));
     } finally { $('setupBtn').disabled = false; }
   });
-  registerServiceWorker();
+  codeFromLink();
+  registerServiceWorker(codeTyped);
   const code = eventCode();
   if (code) { show('setup', false); keepAwake(); start(code); } else show('setup', true);
 }

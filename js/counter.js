@@ -1,5 +1,5 @@
 // Rundenzähler
-import { $, fmt, francs, clock, show, store, api, poll, connectError, keepAwake, registerServiceWorker, CFG_KEY } from './common.js';
+import { $, fmt, francs, clock, show, store, api, poll, connectError, keepAwake, registerServiceWorker, codeFromLink, codeTyped, CFG_KEY } from './common.js';
 import * as queue from './queue.js';
 import { createMosaic } from './mosaic.js';
 import { initNav } from './nav.js';
@@ -420,5 +420,6 @@ addEventListener('online', () => { backoff = 3000; sync(); });
 addEventListener('offline', () => { online = false; render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cfg) { keepAwake(); loadMini(); sync(); } });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-registerServiceWorker(() => locked);
-if (cfg) start(); else show('setup', true);
+codeFromLink();
+registerServiceWorker(() => locked || (!cfg && codeTyped()));
+if (cfg) start(); else { show('setup', true); if (codeTyped()) $('sPin').focus(); }
