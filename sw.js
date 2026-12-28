@@ -1,6 +1,6 @@
 // Hält die App offline verfügbar. Zuerst Netz (damit Updates ankommen), bei Ausfall oder
 // lahmem WLAN nach 4 s die gespeicherte Version. Fotos und Server-Aufrufe werden nie gespeichert.
-const CACHE = 'sponsorenlauf-v15';
+const CACHE = 'sponsorenlauf-v16';
 const FILES = ['./', 'index.html', 'wall.html', 'mosaik.html', 'app.webmanifest',
   'css/common.css', 'css/counter.css', 'css/wall.css', 'css/mosaik.css', 'css/design.css',
   'js/config.js', 'js/common.js', 'js/queue.js', 'js/mosaic.js', 'js/party.js', 'js/nav.js', 'js/counter.js', 'js/wall.js', 'js/mosaik.js',

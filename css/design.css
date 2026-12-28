@@ -48,7 +48,8 @@ h1, #app > header h1, .hud h1 { font: 400 clamp(22px, 3.9vmin, 38px)/1.05 Lilita
 #app > header p { color: var(--navy); }
 #app .chip, #gear { border: 1px solid #C9DDEA; color: var(--navy); background: #fff; }
 #app > .money { top: calc(84px + var(--safe)); left: 50%; margin-left: -224px; }
-#alert { position: relative; z-index: 3; }
+#alert, #newCode { position: relative; z-index: 3; }
+#newCode { flex: none; align-self: center; }
 #app .card { background: none; padding: 0; }
 #app .middle { margin-top: 46px; }
 #app .stats { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; justify-items: center; column-gap: 24px; }

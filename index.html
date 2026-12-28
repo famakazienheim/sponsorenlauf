@@ -47,6 +47,7 @@
   <div class="money"><svg class="tabbg" viewBox="0 0 330 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H330L300 92Q294 109 274 108L52 94Q36 92 30 78z" fill="currentColor"/></svg><b id="amount">CHF 0</b><span id="chfText">gesammelt</span></div>
 
   <p id="alert" class="hidden" role="alert"></p>
+  <button id="newCode" class="btn primary hidden" type="button">Neuen Anlass-Code eingeben</button>
 
   <div class="middle">
     <section class="card stats">
@@ -125,8 +126,8 @@
   <form class="panel" id="setupForm" autocomplete="off">
     <h2>iPad einrichten</h2>
     <p>Einmalig vor dem Lauf. Den Anlass-Code habt ihr vom Organisationsteam.</p>
-    <label>Anlass-Code<input id="sCode" required placeholder="KISPI-XXXX-XXXX" autocapitalize="characters" spellcheck="false"></label>
-    <label>Admin-PIN (4–6 Ziffern, für das Menü)<input id="sPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="••••"></label>
+    <label>Anlass-Code<input id="sCode" required placeholder="Code eingeben" autocapitalize="characters" spellcheck="false"></label>
+    <label id="sPinRow">Admin-PIN (4–6 Ziffern, für das Menü)<input id="sPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="••••"></label>
     <p id="setupErr" class="err hidden"></p>
     <div class="row"><button class="btn primary" type="submit" id="setupBtn">Verbinden und starten</button></div>
   </form>

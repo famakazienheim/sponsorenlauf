@@ -57,7 +57,7 @@ async function sync({ stuckToo = false } = {}) {
     backoff = 3000;
   } catch (e) {
     online = false;
-    if (e.status === 401) alertText('code', 'Der Anlass-Code wird nicht mehr akzeptiert. Runden werden weiter auf diesem iPad gespeichert. Bitte Organisationsteam holen.');
+    if (e.status === 401) alertText('code', 'Der Anlass-Code wurde geändert. Runden werden weiter auf diesem Gerät gespeichert.');
     clearTimeout(retryTimer);
     retryTimer = setTimeout(sync, backoff);
     backoff = Math.min(backoff * 2, 60000);
@@ -98,6 +98,7 @@ function alertText(key, text) {
   if (text) alerts.set(key, text); else alerts.delete(key);
   $('alert').textContent = [...alerts.values()].join(' ');
   show('alert', alerts.size > 0);
+  show('newCode', alerts.has('code'));
 }
 function render() {
   const pending = waiting.length, total = server.total + pending, goal = server.goal || 1;
@@ -348,9 +349,15 @@ $('koNone').addEventListener('click', () => setClass(''));
 $('whoBtn').addEventListener('click', () => { if (!locked) askClass(false); });
 
 // ====== Einrichtung ======
+// Der Anlass-Code wurde geändert: nur den Code neu eingeben, PIN und wartende Runden bleiben
+$('newCode').addEventListener('click', () => {
+  if (locked) return;
+  show('sPinRow', false); $('sPin').required = false; $('sCode').value = '';
+  show('app', false); show('setup', true); $('sCode').focus();
+});
 $('setupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const secret = $('sCode').value.trim().toUpperCase(), pin = $('sPin').value.trim();
+  const secret = $('sCode').value.trim().toUpperCase(), pin = cfg?.pin || $('sPin').value.trim();
   $('setupBtn').disabled = true;
   $('setupBtn').textContent = 'Prüfe Code …';
   show('setupErr', false);
@@ -436,5 +443,6 @@ addEventListener('offline', () => { online = false; render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cfg) { keepAwake(); loadMini(); sync(); } });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 codeFromLink();
-registerServiceWorker(() => locked || (!cfg && codeTyped()));
+if (cfg && codeTyped()) { cfg.secret = $('sCode').value; store.set(CFG_KEY, cfg); }   // neuer QR-Code auf eingerichtetem Gerät
+registerServiceWorker(() => locked || (!$('setup').classList.contains('hidden') && codeTyped()));
 if (cfg) start(); else { show('setup', true); if (codeTyped()) $('sPin').focus(); }
