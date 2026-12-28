@@ -1,8 +1,8 @@
 {
-  "name": "Rundenzähler Spitalclowns",
+  "name": "Spitalclowns",
   "short_name": "Spitalclowns",
   "lang": "de-CH",
-  "id": "spitalclowns-2",
+  "id": "spitalclowns-3",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
